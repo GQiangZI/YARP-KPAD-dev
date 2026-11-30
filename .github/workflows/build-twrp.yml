@@ -351,15 +351,15 @@ jobs:
         echo "::notice title=Disk after sync::root $(df -h --output=avail / | tail -1), workspace $(df -h --output=avail "$GITHUB_WORKSPACE" | tail -1)"
         exit $RC
 
-    - name: Apply PR #42 (OTG hotplug fix for GUI2)
-      # A blob:none partial clone KEEPS full commit history, so the merge
-      # base is present -- `git fetch --unshallow` is neither needed nor
-      # valid (it errors on a complete/non-shallow repo). Keep
-      # --allow-unrelated-histories as a cheap safety net.
+    - name: Pin YARP Recovery source
+      working-directory: bootable/recovery
+      env:
+        YARP_RECOVERY_REVISION: 06dee2564f56ed0ab319686dfd3302d8ed06276d
       run: |
-        cd bootable/recovery
-        git fetch https://github.com/TWRP-Test/android_bootable_recovery.git pull/42/head
-        git merge --no-edit --allow-unrelated-histories FETCH_HEAD
+        git fetch --no-tags https://github.com/TWRP-Test/android_bootable_recovery.git "$YARP_RECOVERY_REVISION"
+        git checkout --detach "$YARP_RECOVERY_REVISION"
+        test "$(git rev-parse HEAD)" = "$YARP_RECOVERY_REVISION"
+        echo "::notice title=YARP Recovery source::$(git log -1 --format='%H %s')"
 
     - name: Setup device tree
       run: |
@@ -382,7 +382,7 @@ jobs:
       # YuKongA's advice: delete .repo after sync to reclaim git objects.
       # v5: with blob:none the object store is already much smaller, but
       # removing it still frees space. Timing matters:
-      # ALL git ops (Apply PR merge, device-tree patch `git apply`) run
+      # ALL git ops (Pin Recovery source, device-tree patch `git apply`) run
       # BEFORE this step; the build itself only reads files, so .repo
       # (manifest + per-project git dirs) is no longer needed. If a build
       # ever complains about missing git metadata, remove this step.
