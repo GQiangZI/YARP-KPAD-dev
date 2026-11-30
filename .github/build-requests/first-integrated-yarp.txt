@@ -1,3 +1,2 @@
-Integrated turner YARP build request
-Source: matched 274-module set and native GUI2 touch lifecycle integration.
-Build vendor_boot, audit actual output, retain diagnostics; no automatic flash-image publication.
+Turner integration compile check for YARP 06dee2564f56.
+Audit vendor_boot layout and retain build logs. Flash-image upload remains disabled.

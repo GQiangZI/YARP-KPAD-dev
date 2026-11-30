@@ -117,7 +117,7 @@ name: Build YARP turner (MANUAL - UNTESTED)
 
 on:
   push:
-    branches: [main]
+    branches: [main, test/turner-yarp-06dee256]
     paths:
       - ".github/build-requests/first-integrated-yarp.txt"
   workflow_dispatch:
